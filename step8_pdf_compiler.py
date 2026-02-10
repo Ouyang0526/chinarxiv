@@ -40,6 +40,7 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.WARNING)
 
 class TranslationPDFCompiler:
     """
@@ -117,7 +118,7 @@ class TranslationPDFCompiler:
             
             # 等待服务器启动
             for i in range(6):  # 最多等待30秒
-                time.sleep(5)
+                time.sleep(1)
                 if self.client.check_server_health():
                     print("✓ LaTeX编译服务器启动成功")
                     return True
@@ -907,6 +908,7 @@ E = mc^2
     return True
 
 if __name__ == "__main__":
+    compile_my_translated_latex()
     try:
         success = main()
         if success:

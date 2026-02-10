@@ -28,6 +28,8 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.WARNING)
+
 
 # LaTeX结构保护常量
 PRESERVE = 0    # 保护区域，不进行翻译

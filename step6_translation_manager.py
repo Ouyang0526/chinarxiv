@@ -37,6 +37,7 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.WARNING)
 
 
 class TranslationManager:
@@ -570,6 +571,7 @@ translated content
                     executor.submit(self._translate_single_segment, data): data[0] 
                     for data in task_data
                 }
+                time.sleep(3)  # 避免过快提交
                 
                 # 收集结果
                 completed_count = 0

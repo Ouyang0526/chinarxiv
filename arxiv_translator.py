@@ -20,6 +20,7 @@ import os
 import sys
 import time
 import logging
+import json
 from pathlib import Path
 from typing import Tuple, Optional, Dict, Any, List
 
@@ -48,6 +49,7 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.WARNING)
 
 class ArxivTranslator:
     """
@@ -128,7 +130,8 @@ class ArxivTranslator:
             api_key=self.api_key,
             base_url=self.base_url,
             llm_model=self.llm_model,
-            max_workers=self.max_workers
+            max_workers=self.max_workers,
+            terms_file='D:\\code\\chinarxiv\\all_terms.json'
         )
         
         self.merger = LaTeXResultMerger()
@@ -461,7 +464,8 @@ def translate_arxiv_paper(arxiv_input: str,
             output_dir=output_dir,
             api_key=api_key,
             base_url=base_url,
-            llm_model=llm_model
+            llm_model=llm_model,
+            max_workers=5,
         )
         
         success, result, details = translator.translate_arxiv(
