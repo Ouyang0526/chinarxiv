@@ -428,7 +428,7 @@ def start_latex_server():
     """
     try:
         import subprocess
-        import os
+        import sys
         
         # 检查是否已经运行
         client = LaTeXCompileClient()
@@ -443,7 +443,7 @@ def start_latex_server():
         if server_script.exists():
             print("正在启动LaTeX编译服务器...")
             subprocess.Popen([
-                "python", str(server_script)
+                sys.executable, "-X", "utf8", str(server_script)
             ], cwd=str(current_dir))
             print("LaTeX编译服务器启动命令已发送")
         else:

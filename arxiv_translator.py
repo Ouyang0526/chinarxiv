@@ -188,6 +188,7 @@ class ArxivTranslator:
         
         # 初始化统计信息
         self.translation_stats['start_time'] = time.time()
+        self.translation_stats['final_success'] = False
         
         details = {
             'arxiv_id': None,
@@ -365,16 +366,15 @@ class ArxivTranslator:
                     print(f"✅ Step 6 完成: PDF编译成功")
                     print(f"   PDF文件路径: {pdf_result}")
                     final_result = pdf_result
-                    final_message = f"翻译完成！PDF保存至: {pdf_result}"
                 else:
-                    print(f"⚠️  Step 6 PDF编译失败: {pdf_result}")
-                    print(f"   翻译的tex文件仍可用: {tex_path}")
-                    final_result = str(tex_path)
-                    final_message = f"翻译完成，但PDF编译失败。tex文件保存至: {tex_path}\n编译错误: {pdf_result}"
+                    error_msg = f"Step 6 PDF编译失败: {pdf_result}，译文已保存至 {tex_path}"
+                    details['errors'].append(error_msg)
+                    self.translation_stats['end_time'] = time.time()
+                    print(f"❌ {error_msg}")
+                    return False, error_msg, details
             else:
                 print(f"\n⏭️  跳过PDF编译")
                 final_result = str(tex_path)
-                final_message = f"翻译完成！tex文件保存至: {tex_path}"
             
             # 更新最终统计
             self.translation_stats['end_time'] = time.time()

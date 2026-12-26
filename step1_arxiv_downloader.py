@@ -313,21 +313,6 @@ class ArxivDownloader:
                     if mirror_idx > 0 or retry > 0:
                         self._add_random_delay(0.5, 1.5)
                     
-                    # 发送HEAD请求获取文件信息
-                    head_response = requests.head(
-                        download_url,
-                        proxies=self.proxies,
-                        timeout=10,
-                        headers=headers
-                    )
-                    
-                    if head_response.status_code != 200:
-                        logger.warning(f"HEAD请求失败: {head_response.status_code}")
-                        continue
-                    
-                    expected_size = int(head_response.headers.get('content-length', 0))
-                    logger.info(f"文件大小: {expected_size} 字节")
-                    
                     # 发送下载请求
                     response = requests.get(
                         download_url, 
@@ -337,6 +322,8 @@ class ArxivDownloader:
                         stream=True
                     )
                     response.raise_for_status()
+                    expected_size = int(response.headers.get('content-length', 0))
+                    logger.info(f"文件大小: {expected_size} 字节")
                     
                     # 保存文件 (优化chunk大小提升速度)
                     downloaded_size = 0

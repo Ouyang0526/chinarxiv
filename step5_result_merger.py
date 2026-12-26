@@ -327,16 +327,9 @@ class LaTeXResultMerger:
             model_info = f"当前大语言模型: {llm_model}，当前语言模型温度设定: {temperature}。"
             full_warning = self.warning_message + model_info + self.warning_declare
             
-            # 查找摘要位置 - 优先查找 \begin{abstract}
-            pattern = re.compile(r'\\begin\{abstract\}.*?\n', re.DOTALL)
-            match = pattern.search(content)
-            
-            if match:
-                # 找到 \begin{abstract}，在其后添加警告
-                position = match.end()
-                result = content[:position] + full_warning + "\n\n" + content[position:]
-                logger.info("在\\begin{abstract}后添加了翻译警告")
-                return result
+            before, end, after = content.partition(r'\end{abstract}')
+            if end:
+                return before + end + "\n\n" + full_warning + "\n\n" + after
             
             # 如果没找到，查找 \abstract{...}
             pattern = re.compile(r'\\abstract\{(.*?)\}', re.DOTALL)
@@ -555,7 +548,6 @@ class LaTeXResultMerger:
                     if item['type'] == 'preserve':
                         # 保护区域，直接添加原文
                         merged_content += item['content']
-                        self.merge_stats['merged_segments'] += 1
                     else:
                         # 翻译区域，使用翻译内容
                         if translate_index < len(translated_segments):

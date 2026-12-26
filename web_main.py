@@ -691,32 +691,12 @@ def translate_arxiv_task_sync(
         )
         
         if success:
-            # 检查返回的是PDF还是TEX文件
-            result_path = Path(result)
-            if result_path.suffix.lower() == '.pdf':
-                # 返回的是PDF文件，翻译成功
-                status.add_log("ArxivTranslator翻译成功！")
-                status.add_result_file(result)
-                status.set_progress(100)
-                status.set_status("completed")
-                
-                # 添加到缓存
-                cache_manager.add_cache(arxiv_id, cache_params, [result])
-                return
-            elif result_path.suffix.lower() == '.tex':
-                # 返回的是TEX文件，说明PDF编译失败，需要使用babeldoc
-                status.add_log(f"ArxivTranslator返回tex文件: {result_path.name}")
-                status.add_log("PDF编译失败，尝试使用babeldoc翻译...")
-                status.set_progress(70)
-                # 继续执行下面的babeldoc翻译流程
-            else:
-                # 未知文件类型
-                status.add_log(f"警告: 未知的返回文件类型: {result_path.suffix}")
-                status.add_result_file(result)
-                status.set_progress(100)
-                status.set_status("completed")
-                cache_manager.add_cache(arxiv_id, cache_params, [result])
-                return
+            status.add_log("ArxivTranslator翻译成功！")
+            status.add_result_file(result)
+            status.set_progress(100)
+            status.set_status("completed")
+            cache_manager.add_cache(arxiv_id, cache_params, [result])
+            return
         else:
             # ArxivTranslator失败，使用babeldoc
             status.add_log("ArxivTranslator翻译失败，尝试使用babeldoc...")

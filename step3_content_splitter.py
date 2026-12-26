@@ -34,6 +34,7 @@ logger.setLevel(logging.WARNING)
 # LaTeX结构保护常量
 PRESERVE = 0    # 保护区域，不进行翻译
 TRANSFORM = 1   # 转换区域，需要翻译
+SECTION_PREFIX = r"\\(?:sub){0,2}section\*?\s*(?:\[[^\]]*\]\s*)?\{"
 
 def get_token_num(txt):
     """
@@ -273,10 +274,12 @@ def post_process(root):
     这个函数合并相邻的同类型节点，过滤过短的片段
     """
     # 屏蔽空行和太短的句子
+    previous = ""
     node = root
     while node is not None:
-        if len(node.string.strip()) < 42:  # 过短的片段标记为保护
+        if len(node.string.strip()) < 42 and not re.search(SECTION_PREFIX + r"\Z", previous):
             node.preserve = True
+        previous = node.string
         node = node.next
     
     # 合并相邻的保护节点
@@ -344,9 +347,6 @@ class LaTeXContentSplitter:
             text, mask = set_forbidden_text(text, mask, r"^(.*?)\\maketitle", re.DOTALL)
             text, mask = set_forbidden_text(text, mask, r"^(.*?)\\begin{document}", re.DOTALL)
             
-            # 吸收iffalse注释
-            text, mask = set_forbidden_text(text, mask, r"\\iffalse(.*?)\\fi", re.DOTALL)
-            
             # === 第二阶段：环境保护 ===
             logger.info("第二阶段：环境保护")
             
@@ -358,14 +358,12 @@ class LaTeXContentSplitter:
             
             # === 第三阶段：章节和命令保护 ===
             logger.info("第三阶段：章节和命令保护")
-            
-            # 吸收章节标题
-            text, mask = set_forbidden_text(text, mask, [
-                r"\\section\{(.*?)\}", 
-                r"\\section\*\{(.*?)\}", 
-                r"\\subsection\{(.*?)\}", 
-                r"\\subsubsection\{(.*?)\}"
-            ])
+
+            # 先拆出标题，再保护注释和代码环境中的示例命令。
+            text, mask = reverse_forbidden_text_careful_brace(
+                text, mask, SECTION_PREFIX + r"([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}"
+            )
+            text, mask = set_forbidden_text(text, mask, r"\\iffalse(.*?)\\fi", re.DOTALL)
             
             # 吸收参考文献相关
             text, mask = set_forbidden_text(text, mask, [
